@@ -1,0 +1,21 @@
+{
+  "name": "securemail",
+  "version": "1.0.0",
+  "description": "Secure Email Communication System Using RSA and AES Hybrid Encryption",
+  "scripts": {
+    "dev:frontend": "npm.cmd --prefix frontend run dev",
+    "build:frontend": "npm.cmd --prefix frontend run build",
+    "dev:backend": "powershell -Command \".\\venv\\Scripts\\python.exe backend/app.py\"",
+    "test:backend": "powershell -Command \".\\venv\\Scripts\\pytest.exe backend/tests\""
+  },
+  "keywords": [
+    "cryptography",
+    "rsa",
+    "aes-gcm",
+    "e2ee",
+    "email-security",
+    "hybrid-encryption"
+  ],
+  "author": "SecureMail Team",
+  "license": "MIT"
+}
