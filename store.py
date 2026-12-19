@@ -34,6 +34,17 @@ class Snapshot:
                  'x-add-random-suffix':'0','x-allow-overwrite':'0','x-content-type':'application/octet-stream'}
         if etag:headers.update({'x-if-match':etag,'x-allow-overwrite':'1'})
         r=requests.put('https://vercel.com/api/blob/',params={'pathname':key},headers=headers,data=data,timeout=20,allow_redirects=False)
+        if r.status_code==412 and etag and key==self.key:
+            # Use the storage service's canonical version tag only after
+            # confirming this is still the exact snapshot we operated on.
+            meta=requests.get('https://vercel.com/api/blob',params={'url':key},headers={**self.auth,'x-api-version':'13'},timeout=10)
+            meta.raise_for_status()
+            canonical=meta.json()['etag']
+            current=requests.get(self.base+key+'?cache=0',headers=self.auth,timeout=12)
+            if current.status_code!=200 or current.content!=self.before:
+                raise RuntimeError('Concurrent update')
+            headers['x-if-match']=canonical
+            r=requests.put('https://vercel.com/api/blob/',params={'pathname':key},headers=headers,data=data,timeout=20,allow_redirects=False)
         if r.status_code not in (200,201):raise RuntimeError('Storage write declined: '+str(r.status_code))
 
     def save(self):
