@@ -9,7 +9,7 @@ load_dotenv(BASE_DIR.parent / '.env')
 
 # Ensure instance directory exists with absolute path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
-INSTANCE_DIR = PROJECT_ROOT / 'instance'
+INSTANCE_DIR = Path('/tmp/securemail-runtime')
 INSTANCE_DIR.mkdir(parents=True, exist_ok=True)
 DEFAULT_DB_PATH = (INSTANCE_DIR / 'securemail.db').resolve().as_posix()
 DEFAULT_DB_URI = f"sqlite:///{DEFAULT_DB_PATH}"
@@ -34,3 +34,4 @@ config_by_name = {
     'production': ProductionConfig,
     'default': DevelopmentConfig,
 }
+
