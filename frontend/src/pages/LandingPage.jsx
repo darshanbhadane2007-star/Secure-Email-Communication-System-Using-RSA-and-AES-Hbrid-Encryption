@@ -85,24 +85,24 @@ export default function LandingPage() {
   ];
 
   return (
-    <div className={`min-h-screen transition-colors duration-200 ${isDarkMode ? 'dark bg-navy-950 text-slate-100' : 'bg-slate-50 text-slate-800'}`}>
+    <div className={`min-h-screen [overflow-wrap:anywhere] transition-colors duration-200 ${isDarkMode ? 'dark bg-navy-950 text-slate-100' : 'bg-slate-50 text-slate-800'}`}>
       {/* Navigation Bar */}
       <nav className="sticky top-0 z-50 backdrop-blur-md bg-white/80 dark:bg-navy-900/80 border-b border-slate-200/80 dark:border-navy-800/80">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
             {/* Logo */}
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-navy-800 to-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-900/20">
+            <div className="flex items-center space-x-1 sm:space-x-3">
+              <div className="w-7 h-7 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-navy-800 to-blue-600 flex items-center justify-center text-white shadow-md shadow-blue-900/20">
                 <Shield className="w-5 h-5 text-white" />
               </div>
               <div>
-                <span className="font-bold text-xl tracking-tight text-navy-900 dark:text-white">Secure<span className="text-blue-600">Mail</span></span>
-                <span className="ml-2 text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300">RSA + AES Hybrid</span>
+                <span className="font-bold text-base sm:text-xl tracking-tight text-navy-900 dark:text-white">Secure<span className="text-blue-600">Mail</span></span>
+                <span className="hidden xl:inline ml-2 text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300">RSA + AES Hybrid</span>
               </div>
             </div>
 
             {/* Nav links */}
-            <div className="hidden md:flex items-center space-x-8 text-sm font-medium text-slate-600 dark:text-slate-300">
+            <div className="hidden lg:flex items-center space-x-8 text-sm font-medium text-slate-600 dark:text-slate-300">
               <a href="#how-it-works" className="hover:text-blue-600 dark:hover:text-blue-400 transition">How It Works</a>
               <a href="#features" className="hover:text-blue-600 dark:hover:text-blue-400 transition">Security Features</a>
               <a href="#modular-lab" className="hover:text-blue-600 dark:hover:text-blue-400 transition">Modular Lab</a>
@@ -110,7 +110,7 @@ export default function LandingPage() {
             </div>
 
             {/* Actions */}
-            <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-1 sm:space-x-3">
               <button
                 onClick={toggleDarkMode}
                 className="p-2 rounded-lg text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-navy-800 transition"
@@ -121,16 +121,16 @@ export default function LandingPage() {
 
               <Link 
                 to="/login"
-                className="hidden sm:inline-flex items-center px-4 py-2 border border-slate-300 dark:border-navy-700 text-sm font-medium rounded-lg text-slate-700 dark:text-slate-200 bg-white dark:bg-navy-800 hover:bg-slate-50 dark:hover:bg-navy-700 transition"
+                className="hidden sm:inline-flex items-center px-2 sm:px-4 py-2 border border-slate-300 dark:border-navy-700 text-sm font-medium rounded-lg text-slate-700 dark:text-slate-200 bg-white dark:bg-navy-800 hover:bg-slate-50 dark:hover:bg-navy-700 transition"
               >
                 Sign In
               </Link>
               <Link 
                 to="/register"
-                className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-blue-600 hover:bg-blue-700 transition shadow-blue-500/20"
+                className="inline-flex items-center px-2 sm:px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-blue-600 hover:bg-blue-700 transition shadow-blue-500/20"
               >
                 Get Started
-                <ArrowRight className="ml-2 w-4 h-4" />
+                <ArrowRight className="hidden sm:block ml-2 w-4 h-4" />
               </Link>
             </div>
           </div>
@@ -142,7 +142,7 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-3xl mx-auto">
             {/* Live Backend Connection Indicator */}
-            <div className="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full text-xs font-medium border mb-8 backdrop-blur-sm bg-white/60 dark:bg-navy-900/60 border-slate-200 dark:border-navy-800 shadow-sm">
+            <div className="inline-flex flex-wrap items-center space-x-2 px-3 py-1.5 rounded-full text-xs font-medium border mb-8 backdrop-blur-sm bg-white/60 dark:bg-navy-900/60 border-slate-200 dark:border-navy-800 shadow-sm">
               <span className={`w-2 h-2 rounded-full ${loadingHealth ? 'bg-amber-400 animate-ping' : health ? 'bg-emerald-500' : 'bg-rose-500'}`} />
               <span className="text-slate-700 dark:text-slate-300">
                 {loadingHealth ? 'Connecting to Backend...' : health ? `Backend: ${health.service} v${health.version}` : 'Backend: Disconnected'}
@@ -225,8 +225,8 @@ export default function LandingPage() {
 
           {/* Detailed step preview box */}
           <div className="mt-8 p-6 rounded-2xl bg-slate-900 text-slate-200 font-mono text-xs overflow-x-auto shadow-inner border border-slate-800">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800 mb-4">
-              <div className="flex items-center space-x-2">
+            <div className="flex flex-wrap gap-2 items-center justify-between pb-3 border-b border-slate-800 mb-4">
+              <div className="flex flex-wrap items-center space-x-2">
                 <span className="w-3 h-3 rounded-full bg-red-500 inline-block"></span>
                 <span className="w-3 h-3 rounded-full bg-yellow-500 inline-block"></span>
                 <span className="w-3 h-3 rounded-full bg-green-500 inline-block"></span>
@@ -275,7 +275,7 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
             <div>
-              <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-300 mb-4">
+              <div className="inline-flex flex-wrap items-center space-x-2 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-300 mb-4">
                 <Binary className="w-3.5 h-3.5" />
                 <span>Discrete Mathematics & Cryptography</span>
               </div>
@@ -313,8 +313,8 @@ export default function LandingPage() {
 
             {/* Interactive Math Card Preview */}
             <div className="rounded-2xl p-6 bg-white dark:bg-navy-900 border border-slate-200 dark:border-navy-800 shadow-card">
-              <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-navy-800">
-                <div className="flex items-center space-x-2">
+              <div className="flex flex-wrap gap-2 items-center justify-between pb-4 border-b border-slate-100 dark:border-navy-800">
+                <div className="flex flex-wrap items-center space-x-2">
                   <Cpu className="w-5 h-5 text-blue-600" />
                   <span className="font-bold text-sm text-navy-900 dark:text-white">Modular RSA Equation Preview</span>
                 </div>
@@ -336,7 +336,7 @@ export default function LandingPage() {
                 </div>
 
                 <div className="p-3 rounded-xl bg-slate-50 dark:bg-navy-800 border border-slate-200/60 dark:border-navy-700">
-                  <div className="flex justify-between items-center text-xs">
+                  <div className="flex flex-wrap gap-2 justify-between items-center text-xs">
                     <span className="text-slate-500 dark:text-slate-400 font-medium">Modulus n = p × q</span>
                     <span className="font-mono text-blue-600 dark:text-blue-400">61 × 53</span>
                   </div>
@@ -344,7 +344,7 @@ export default function LandingPage() {
                 </div>
 
                 <div className="p-3 rounded-xl bg-slate-50 dark:bg-navy-800 border border-slate-200/60 dark:border-navy-700">
-                  <div className="flex justify-between items-center text-xs">
+                  <div className="flex flex-wrap gap-2 justify-between items-center text-xs">
                     <span className="text-slate-500 dark:text-slate-400 font-medium">Euler's Totient φ(n)</span>
                     <span className="font-mono text-blue-600 dark:text-blue-400">(61 - 1) × (53 - 1)</span>
                   </div>
@@ -373,7 +373,7 @@ export default function LandingPage() {
           <div className="rounded-2xl p-6 sm:p-8 bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-navy-800 shadow-soft">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-slate-200 dark:border-navy-800 gap-4">
               <div>
-                <div className="flex items-center space-x-2">
+                <div className="flex flex-wrap items-center space-x-2">
                   <Terminal className="w-5 h-5 text-blue-600" />
                   <h3 className="text-xl font-bold text-navy-900 dark:text-white">System Diagnostics & Backend API Health</h3>
                 </div>
@@ -403,7 +403,7 @@ export default function LandingPage() {
               <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="p-4 rounded-xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-navy-800">
                   <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Service Name & Status</span>
-                  <div className="flex items-center space-x-2 mt-2">
+                  <div className="flex flex-wrap items-center space-x-2 mt-2">
                     <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
                     <span className="font-semibold text-sm text-navy-900 dark:text-white">{health.service}</span>
                   </div>
@@ -412,7 +412,7 @@ export default function LandingPage() {
 
                 <div className="p-4 rounded-xl bg-white dark:bg-navy-900 border border-slate-200/80 dark:border-navy-800">
                   <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">Database Connection</span>
-                  <div className="flex items-center space-x-2 mt-2">
+                  <div className="flex flex-wrap items-center space-x-2 mt-2">
                     <CheckCircle className="w-4 h-4 text-emerald-500" />
                     <span className="font-semibold text-sm text-navy-900 dark:text-white capitalize">{health.database}</span>
                   </div>
@@ -448,7 +448,7 @@ export default function LandingPage() {
       {/* Footer */}
       <footer className="py-8 bg-white dark:bg-navy-950 border-t border-slate-200 dark:border-navy-900 text-center text-xs text-slate-500 dark:text-slate-400">
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-4">
-          <div className="flex items-center space-x-2">
+          <div className="flex flex-wrap items-center space-x-2">
             <Shield className="w-4 h-4 text-blue-600" />
             <span className="font-semibold text-slate-800 dark:text-slate-200">SecureMail</span>
             <span>&bull; Hybrid Cryptography & Modular Arithmetic System</span>
