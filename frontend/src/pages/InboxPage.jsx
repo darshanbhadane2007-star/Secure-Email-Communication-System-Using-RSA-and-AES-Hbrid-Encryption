@@ -15,18 +15,20 @@ import api from '../services/api';
 
 export default function InboxPage() {
   const [messages, setMessages] = useState([]);
+  const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [filterUnread, setFilterUnread] = useState(false);
   const navigate = useNavigate();
 
   const fetchInbox = async () => {
+    setFailed(false);
     setLoading(true);
     try {
       const res = await api.get('/messages/inbox');
       setMessages(res.data.messages || []);
     } catch (err) {
-      console.error('Failed to load inbox', err);
+      setFailed(true);
     } finally {
       setLoading(false);
     }
@@ -39,8 +41,7 @@ export default function InboxPage() {
   const filtered = messages.filter((msg) => {
     const matchesSearch = 
       (msg.sender_email && msg.sender_email.toLowerCase().includes(search.toLowerCase())) ||
-      (msg.sender_name && msg.sender_name.toLowerCase().includes(search.toLowerCase())) ||
-      (msg.encrypted_subject && msg.encrypted_subject.toLowerCase().includes(search.toLowerCase()));
+      (msg.sender_name && msg.sender_name.toLowerCase().includes(search.toLowerCase()));
     const matchesFilter = filterUnread ? !msg.is_read : true;
     return matchesSearch && matchesFilter;
   });
@@ -98,7 +99,11 @@ export default function InboxPage() {
 
       {/* Messages List Card */}
       <div className="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200 dark:border-navy-800 shadow-card overflow-hidden">
-        {loading ? (
+        {failed ? (
+          <div role="alert" className="p-6 text-center text-sm text-slate-600 dark:text-slate-300">
+            We couldn’t load your messages. <button type="button" className="underline font-medium" onClick={fetchInbox}>Try again</button>
+          </div>
+        ) : loading ? (
           <div className="py-16 text-center text-xs text-slate-400">
             <RefreshCw className="w-6 h-6 animate-spin mx-auto text-blue-600 mb-2" />
             <span>Retrieving zero-knowledge envelopes...</span>
@@ -139,7 +144,7 @@ export default function InboxPage() {
 
                     <div className="flex items-center space-x-2 mt-0.5">
                       <span className={`text-xs truncate ${!msg.is_read ? 'font-semibold text-navy-900 dark:text-white' : 'text-slate-600 dark:text-slate-400'}`}>
-                        {msg.encrypted_subject}
+                        Encrypted subject
                       </span>
                       <span className="inline-flex items-center text-[10px] text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30 px-1.5 py-0.2 rounded font-mono">
                         <Lock className="w-2.5 h-2.5 mr-0.5" />
@@ -166,3 +171,4 @@ export default function InboxPage() {
     </div>
   );
 }
+

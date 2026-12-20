@@ -1,11 +1,12 @@
+import secrets
 import hmac
 import hashlib
 import base64
 import json
 import time
 from functools import wraps
-from flask import request, jsonify, current_app
-from backend.models import User
+from flask import request, jsonify, current_app, g
+from backend.models import User, RevokedSession
 
 def base64url_encode(data: bytes) -> str:
     return base64.urlsafe_b64encode(data).decode('utf-8').rstrip('=')
@@ -20,6 +21,7 @@ def generate_jwt(user_id: int, email: str, expires_in_seconds: int = 86400) -> s
     header = {"alg": "HS256", "typ": "JWT"}
     payload = {
         "sub": user_id,
+        "jti": secrets.token_hex(16),
         "email": email,
         "iat": int(time.time()),
         "exp": int(time.time()) + expires_in_seconds
@@ -52,7 +54,7 @@ def verify_jwt(token: str):
             return None
 
         payload = json.loads(base64url_decode(payload_b64).decode('utf-8'))
-        if payload.get('exp', 0) < int(time.time()):
+        if payload.get('exp', 0) <= int(time.time()):
             return None # Expired
 
         return payload
@@ -72,9 +74,14 @@ def token_required(f):
             return jsonify({'error': 'Invalid or expired authentication token', 'status': 401}), 401
 
         from backend.models import db
+        g.session_digest = hashlib.sha256(token.rsplit('.', 1)[0].encode()).hexdigest()
+        g.session_expiry = payload['exp']
+        if db.session.get(RevokedSession, g.session_digest):
+            return jsonify({'error': 'Session has ended', 'status': 401}), 401
         current_user = db.session.get(User, payload.get('sub'))
         if not current_user:
             return jsonify({'error': 'User account not found', 'status': 401}), 401
 
         return f(current_user, *args, **kwargs)
     return decorated
+

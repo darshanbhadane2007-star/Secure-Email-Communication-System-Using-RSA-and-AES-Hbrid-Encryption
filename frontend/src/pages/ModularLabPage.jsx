@@ -36,7 +36,7 @@ export default function ModularLabPage() {
         const res = await api.get('/math/primes');
         setPrimesList(res.data.primes);
       } catch (err) {
-        console.error('Failed to load primes list', err);
+        console.error('Failed to load primes list');
       }
     };
     fetchPrimes();
@@ -366,3 +366,4 @@ export default function ModularLabPage() {
     </div>
   );
 }
+

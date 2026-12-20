@@ -6,6 +6,7 @@ from backend.models import db, User, EncryptionKey, Message, SecurityLog
 @pytest.fixture
 def client():
     app = create_app('development')
+    assert app.config['SQLALCHEMY_DATABASE_URI'] == 'sqlite:///:memory:', 'Use an isolated in-memory DATABASE_URL'
     app.config['TESTING'] = True
     app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///:memory:'
 
@@ -130,6 +131,15 @@ def test_encrypted_message_lifecycle_and_authorization(client):
     assert inbox_data['messages'][0]['id'] == msg_id
     assert inbox_data['messages'][0]['sender_email'] == 'alice@example.com'
 
+    # Rotating the sender's keys must preserve verification of existing mail.
+    assert client.post('/api/keys/generate', json={
+        'public_encryption_key': 'KEY_ENC_ALICE_2',
+        'public_signing_key': 'KEY_SIG_ALICE_2',
+        'fingerprint': 'FP_ALICE_2'
+    }, headers=auth_headers(token_a)).status_code == 201
+    stale = dict(envelope, sender_fingerprint='FP_ALICE')
+    assert client.post('/api/messages/send', json=stale, headers=auth_headers(token_a)).status_code == 409
+
     # 6. Bob reads message detail
     res_detail = client.get(f'/api/messages/{msg_id}', headers=auth_headers(token_b))
     assert res_detail.status_code == 200
@@ -176,3 +186,21 @@ def test_modular_arithmetic_endpoints(client):
     assert sim_data['results'][0]['original_m'] == 65
     assert sim_data['results'][0]['decrypted_m'] == 65
     assert sim_data['results'][0]['verified'] is True
+
+
+
+def test_session_revocation(client):
+    first = register_user(client, 'Alice', 'alice@example.com', 'Password123!').json['token']
+    second = login_user(client, 'alice@example.com', 'Password123!').json['token']
+    assert client.post('/api/auth/logout', headers=auth_headers(first)).status_code == 200
+    assert client.get('/api/auth/me', headers=auth_headers(first)).status_code == 401
+    response = client.get('/api/auth/me', headers=auth_headers(second))
+    assert response.status_code == 200
+    assert response.headers['Cache-Control'] == 'no-store'
+
+
+def test_invalid_field_types(client):
+    assert client.post('/api/auth/register', json=['bad']).status_code == 400
+    assert client.post('/api/keys/generate', json={'fingerprint': {}}).status_code == 400
+    assert client.post('/api/messages/send', json={'key_version': True}).status_code == 400
+    assert client.post('/api/messages/send', json={'encrypted_body': 'a' * 200001}).status_code == 413

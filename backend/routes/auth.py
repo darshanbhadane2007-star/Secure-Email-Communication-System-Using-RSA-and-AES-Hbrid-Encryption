@@ -1,4 +1,7 @@
 import re
+import time
+from flask import g
+from backend.models import RevokedSession
 from flask import Blueprint, request, jsonify
 from werkzeug.security import generate_password_hash, check_password_hash
 from backend.models import db, User, SecurityLog, EncryptionKey
@@ -85,6 +88,8 @@ def login():
 @auth_bp.route('/logout', methods=['POST'])
 @token_required
 def logout(current_user):
+    RevokedSession.query.filter(RevokedSession.expires_at <= int(time.time())).delete()
+    db.session.add(RevokedSession(digest=g.session_digest, expires_at=g.session_expiry))
     log = SecurityLog(user_id=current_user.id, action='AUTH_LOGOUT', status='SUCCESS', details='User logged out')
     db.session.add(log)
     db.session.commit()
@@ -99,3 +104,4 @@ def get_me(current_user):
         'has_keys': key_record is not None,
         'key_info': key_record.to_dict() if key_record else None
     }), 200
+

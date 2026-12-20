@@ -32,7 +32,7 @@ export default function SecuritySettingsPage() {
       const res = await api.get('/security/activity');
       setLogs(res.data.logs || []);
     } catch (err) {
-      console.error('Failed to load logs', err);
+      console.error('Failed to load logs');
     } finally {
       setLoadingLogs(false);
     }
@@ -264,3 +264,4 @@ export default function SecuritySettingsPage() {
     </div>
   );
 }
+

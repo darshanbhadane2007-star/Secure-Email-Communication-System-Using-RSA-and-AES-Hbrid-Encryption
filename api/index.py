@@ -19,10 +19,6 @@ def guard():
         for key in ('p','q','e','d','n'):
             if key in body and body[key] not in ('',None) and (not str(body[key]).isdigit() or int(body[key])>100000):
                 return {'error':'Example out of range'},400
-    if request.method=='POST' and request.path.startswith('/api/auth/'):
-        body=request.get_json(silent=True)
-        if not isinstance(body,dict) or any(not isinstance(v,str) or len(v)>256 for v in body.values()):
-            return {'error':'Invalid account fields'},400
 
 def dispatch(environ,start):
     with lock:
@@ -33,10 +29,18 @@ def dispatch(environ,start):
             result=Response.from_app(original,environ,buffered=True)
             result.headers['Cache-Control']='no-store'
             with app.app_context():db.engine.dispose()
-            if result.status_code<400 and (environ['REQUEST_METHOD']!='GET' or environ['PATH_INFO'].startswith('/api/messages/')):
+            path = environ['PATH_INFO']
+            changed = result.status_code < 400 and (
+                environ['REQUEST_METHOD'] != 'GET' or path.startswith('/api/messages/')
+            )
+            audit = (result.status_code == 401 and path == '/api/auth/login') or (
+                result.status_code == 403 and path.startswith('/api/messages/')
+            )
+            if changed or audit:
                 store.save()
         except Exception as e:
-            print('Storage error:',type(e).__name__,str(e)[:55] if isinstance(e,RuntimeError) else '')
+            print('Storage error:',type(e).__name__)
             result=Response('{"error":"Storage unavailable. Refresh and retry."}',503,mimetype='application/json')
+        result.headers['Cache-Control'] = 'no-store'
         return result(environ,start)
 app.wsgi_app=dispatch

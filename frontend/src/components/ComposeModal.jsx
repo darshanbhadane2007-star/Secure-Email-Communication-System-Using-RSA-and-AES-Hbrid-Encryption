@@ -52,7 +52,7 @@ export default function ComposeModal({ onClose, onSuccess }) {
       setCurrentStep('Querying recipient public keys from directory...');
       let recipientKeyRes;
       try {
-        recipientKeyRes = await api.get(`/keys/public/${recipient.trim().toLowerCase()}`);
+        recipientKeyRes = await api.get(`/keys/public/${encodeURIComponent(recipient.trim().toLowerCase())}`);
       } catch (err) {
         throw new Error(err.response?.data?.error || `Could not find public key for ${recipient}`);
       }
@@ -76,7 +76,7 @@ export default function ComposeModal({ onClose, onSuccess }) {
 
       // Step 5: Digitally sign envelope with Sender's RSA-PSS private signing key
       setCurrentStep('Signing envelope with RSA-PSS private key...');
-      const envelopeToSign = `${ciphertext}.${nonce}.${authTag}.${recipient.trim().toLowerCase()}`;
+      const envelopeToSign = `${ciphertext}.${nonce}.${authTag}.${encodeURIComponent(recipient.trim().toLowerCase())}`;
       const signature = await signMessageRSAPSS(envelopeToSign, privateKeys.sigKey);
 
       // Step 6: Dispatch encrypted package to Flask backend
@@ -89,6 +89,7 @@ export default function ComposeModal({ onClose, onSuccess }) {
         nonce: nonce,
         auth_tag: authTag,
         signature: signature,
+        sender_fingerprint: privateKeys.fingerprint,
         key_version: recipientKeyRes.data.key_version
       });
 
@@ -100,7 +101,7 @@ export default function ComposeModal({ onClose, onSuccess }) {
       }, 1500);
 
     } catch (err) {
-      console.error('Encryption/send error', err);
+      console.error('Encryption/send error');
       setError(err.message || 'Failed to encrypt and send message.');
     } finally {
       setEncrypting(false);
@@ -225,3 +226,4 @@ export default function ComposeModal({ onClose, onSuccess }) {
     </div>
   );
 }
+

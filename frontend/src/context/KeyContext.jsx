@@ -13,6 +13,11 @@ import { useAuth } from './AuthContext';
 const KeyContext = createContext(null);
 
 export function KeyProvider({ children }) {
+  const { token } = useAuth();
+  return <SessionKeys key={token || 'guest'}>{children}</SessionKeys>;
+}
+
+function SessionKeys({ children }) {
   const { user, isAuthenticated } = useAuth();
   const [hasServerKeys, setHasServerKeys] = useState(false);
   const [serverKeyInfo, setServerKeyInfo] = useState(null);
@@ -41,7 +46,7 @@ export function KeyProvider({ children }) {
           setServerKeyInfo(null);
         }
       } catch (err) {
-        console.error('Failed to load server keys', err);
+        console.error('Failed to load server keys');
       }
     };
 
@@ -91,7 +96,7 @@ export function KeyProvider({ children }) {
         version: res.data.key.key_version
       };
     } catch (err) {
-      console.error('Key generation failed', err);
+      console.error('Key generation failed');
       throw err;
     } finally {
       setLoading(false);
@@ -125,6 +130,10 @@ export function KeyProvider({ children }) {
     try {
       const decrypted = await importEncryptedPrivateKeyBackup(jsonString, passphrase);
       
+      if (decrypted.userEmail && decrypted.userEmail.toLowerCase() !== user.email.toLowerCase()) {
+        throw new Error('That backup belongs to a different account.');
+      }
+
       // Import JWKs back to CryptoKeys
       const encKey = await window.crypto.subtle.importKey(
         'jwk',
@@ -154,7 +163,7 @@ export function KeyProvider({ children }) {
       setKeysUnlocked(true);
       return { success: true, fingerprint: decrypted.fingerprint };
     } catch (err) {
-      console.error('Import failed', err);
+      console.error('Import failed');
       throw err;
     } finally {
       setLoading(false);
@@ -178,3 +187,4 @@ export function KeyProvider({ children }) {
 }
 
 export const useKeys = () => useContext(KeyContext);
+

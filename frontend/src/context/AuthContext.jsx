@@ -8,27 +8,38 @@ export function AuthProvider({ children }) {
   const [token, setToken] = useState(localStorage.getItem('securemail_token'));
   const [loading, setLoading] = useState(true);
 
+  const [unavailable, setUnavailable] = useState(false);
+
   useEffect(() => {
-    const fetchUser = async () => {
-      const storedToken = localStorage.getItem('securemail_token');
-      if (!storedToken) {
-        setLoading(false);
-        return;
-      }
-      try {
-        const res = await api.get('/auth/me');
-        setUser(res.data.user);
-      } catch (err) {
-        console.error('Session expired or invalid', err);
-        localStorage.removeItem('securemail_token');
-        setToken(null);
-        setUser(null);
-      } finally {
-        setLoading(false);
-      }
+    const sync = event => {
+      if (event.type === 'storage' && event.key && event.key !== 'securemail_token') return;
+      const next = localStorage.getItem('securemail_token');
+      setUser(null);
+      setUnavailable(false);
+      setLoading(Boolean(next));
+      setToken(next);
     };
-    fetchUser();
-  }, [token]);
+    window.addEventListener('storage', sync);
+    window.addEventListener('securemail:expired', sync);
+    return () => {
+      window.removeEventListener('storage', sync);
+      window.removeEventListener('securemail:expired', sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!token || user) {
+      setLoading(false);
+      return;
+    }
+    let active = true;
+    const current = () => active && token === localStorage.getItem('securemail_token');
+    api.get('/auth/me')
+      .then(({ data }) => { if (current()) setUser(data.user); })
+      .catch(() => { if (current()) setUnavailable(true); })
+      .finally(() => { if (current()) setLoading(false); });
+    return () => { active = false; };
+  }, [token, user]);
 
   const login = async (email, password) => {
     const res = await api.post('/auth/login', { email, password });
@@ -54,6 +65,8 @@ export function AuthProvider({ children }) {
     } catch (err) {
       // Ignore network errors on logout
     }
+    if (token !== localStorage.getItem('securemail_token')) return;
+    setUnavailable(false);
     localStorage.removeItem('securemail_token');
     // Clear session private keys
     sessionStorage.removeItem('securemail_priv_enc');
@@ -61,6 +74,19 @@ export function AuthProvider({ children }) {
     setToken(null);
     setUser(null);
   };
+
+  if (unavailable) {
+    return (
+      <main className="min-h-screen grid place-items-center p-5 bg-slate-50 text-navy-900">
+        <section role="alert" className="max-w-sm space-y-4">
+          <h1 className="text-xl font-bold">We couldn’t reach your mailbox</h1>
+          <p>Check your connection and try again. Your session is still saved on this device.</p>
+          <button onClick={() => window.location.reload()} className="rounded-lg bg-navy-900 text-white px-4 py-2">Try again</button>
+          <button onClick={logout} className="ml-4 underline">Sign out</button>
+        </section>
+      </main>
+    );
+  }
 
   return (
     <AuthContext.Provider value={{ user, token, isAuthenticated: !!user, loading, login, register, logout }}>
@@ -70,3 +96,4 @@ export function AuthProvider({ children }) {
 }
 
 export const useAuth = () => useContext(AuthContext);
+

@@ -395,7 +395,7 @@ export default function LandingPage() {
             {loadingHealth && (
               <div className="py-12 text-center">
                 <RefreshCw className="w-8 h-8 text-blue-600 animate-spin mx-auto mb-3" />
-                <p className="text-sm font-medium text-slate-600 dark:text-slate-400">Pinging http://localhost:5000/api/health...</p>
+                <p className="text-sm font-medium text-slate-600 dark:text-slate-400">Checking the mail service…</p>
               </div>
             )}
 
@@ -461,3 +461,4 @@ export default function LandingPage() {
     </div>
   );
 }
+

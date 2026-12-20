@@ -29,14 +29,19 @@ def send_message(current_user):
         return jsonify({'error': f'Recipient {receiver_email} does not exist'}), 404
 
     # Verify receiver has keys published
-    receiver_key = EncryptionKey.query.filter_by(user_id=receiver.id).first()
+    receiver_key = EncryptionKey.query.filter_by(user_id=receiver.id).order_by(EncryptionKey.key_version.desc()).first()
     if not receiver_key:
         return jsonify({'error': f'Recipient {receiver_email} has not generated cryptographic keys'}), 400
 
     # Ensure sender has signing key
-    sender_key = EncryptionKey.query.filter_by(user_id=current_user.id).first()
+    sender_key = EncryptionKey.query.filter_by(user_id=current_user.id).order_by(EncryptionKey.key_version.desc()).first()
     if not sender_key:
         return jsonify({'error': 'You must generate your own cryptographic keys before sending messages'}), 400
+
+    if receiver_key.key_version != key_version:
+        return jsonify({'error': 'The recipient changed keys. Send again to use their latest key.'}), 409
+    if data.get('sender_fingerprint', sender_key.fingerprint) != sender_key.fingerprint:
+        return jsonify({'error': 'Unlock your latest key backup before sending.'}), 409
 
     msg = Message(
         sender_id=current_user.id,
@@ -50,6 +55,7 @@ def send_message(current_user):
         key_version=key_version
     )
     db.session.add(msg)
+    db.session.flush()
 
     # Security Log
     log = SecurityLog(
@@ -135,7 +141,10 @@ def get_message_detail(current_user, message_id):
         db.session.commit()
 
     # Get sender's public signing key for signature verification
-    sender_key = EncryptionKey.query.filter_by(user_id=msg.sender_id).order_by(EncryptionKey.key_version.desc()).first()
+    # Keep old messages verifiable after a sender rotates keys.
+    sender_key = (EncryptionKey.query.filter_by(user_id=msg.sender_id)
+                  .filter(EncryptionKey.created_at <= msg.sent_at)
+                  .order_by(EncryptionKey.key_version.desc()).first())
 
     data = msg.to_dict()
     data['sender_signing_key'] = sender_key.public_signing_key if sender_key else None
@@ -180,3 +189,4 @@ def delete_message(current_user, message_id):
     db.session.commit()
 
     return jsonify({'message': 'Message deleted successfully'}), 200
+

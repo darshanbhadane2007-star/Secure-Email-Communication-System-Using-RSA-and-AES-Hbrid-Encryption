@@ -3,6 +3,12 @@ from flask_sqlalchemy import SQLAlchemy
 
 db = SQLAlchemy()
 
+class RevokedSession(db.Model):
+    __tablename__ = 'revoked_sessions'
+    digest = db.Column(db.String(64), primary_key=True)
+    expires_at = db.Column(db.Integer, nullable=False, index=True)
+
+
 class User(db.Model):
     __tablename__ = 'users'
 
@@ -130,3 +136,4 @@ class SecurityLog(db.Model):
             'status': self.status,
             'details': self.details
         }
+

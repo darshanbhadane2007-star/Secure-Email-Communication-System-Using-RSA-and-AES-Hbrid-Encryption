@@ -6,7 +6,6 @@ import { useAuth } from '../context/AuthContext';
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
 
@@ -93,24 +92,9 @@ export default function LoginPage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between text-xs">
-              <label className="flex items-center space-x-2 cursor-pointer text-slate-600 dark:text-slate-400">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
-                />
-                <span>Remember me</span>
-              </label>
-              <button 
-                type="button" 
-                onClick={() => alert("Password reset requires master key recovery backup.")}
-                className="text-blue-600 hover:text-blue-500 font-medium"
-              >
-                Forgot password?
-              </button>
-            </div>
+            <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+              Sign out on shared devices. Keep your password and encrypted key backup safe.
+            </p>
 
             <button
               type="submit"
@@ -142,3 +126,4 @@ export default function LoginPage() {
     </div>
   );
 }
+

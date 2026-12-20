@@ -96,7 +96,7 @@ export default function EmailDetailsPage() {
           const isValid = await verifySignatureRSAPSS(envelopeToVerify, message.signature, senderSigKey);
           setSignatureStatus(isValid ? 'VALID' : 'INVALID');
         } catch (sigErr) {
-          console.error('Signature verification error', sigErr);
+          console.error('Signature verification error');
           setSignatureStatus('INVALID');
         }
       } else {
@@ -104,7 +104,7 @@ export default function EmailDetailsPage() {
       }
 
     } catch (err) {
-      console.error('Decryption failed', err);
+      console.error('Decryption failed');
       setDecryptionError(err.message || 'Decryption failed: could not unlock with active private key.');
     } finally {
       setDecrypting(false);
@@ -334,3 +334,4 @@ export default function EmailDetailsPage() {
     </div>
   );
 }
+

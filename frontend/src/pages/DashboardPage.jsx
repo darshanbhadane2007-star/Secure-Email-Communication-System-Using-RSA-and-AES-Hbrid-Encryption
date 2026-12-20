@@ -36,7 +36,7 @@ export default function DashboardPage() {
       const res = await api.get('/messages/stats');
       setStats(res.data);
     } catch (err) {
-      console.error('Failed to fetch dashboard stats', err);
+      console.error('Failed to fetch dashboard stats');
     } finally {
       setLoading(false);
     }
@@ -246,3 +246,4 @@ export default function DashboardPage() {
     </div>
   );
 }
+

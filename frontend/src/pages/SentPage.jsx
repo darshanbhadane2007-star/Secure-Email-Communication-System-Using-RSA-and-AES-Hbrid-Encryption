@@ -5,17 +5,19 @@ import api from '../services/api';
 
 export default function SentPage() {
   const [messages, setMessages] = useState([]);
+  const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const navigate = useNavigate();
 
   const fetchSent = async () => {
+    setFailed(false);
     setLoading(true);
     try {
       const res = await api.get('/messages/sent');
       setMessages(res.data.messages || []);
     } catch (err) {
-      console.error('Failed to load sent emails', err);
+      setFailed(true);
     } finally {
       setLoading(false);
     }
@@ -28,8 +30,7 @@ export default function SentPage() {
   const filtered = messages.filter((msg) => {
     return (
       (msg.receiver_email && msg.receiver_email.toLowerCase().includes(search.toLowerCase())) ||
-      (msg.receiver_name && msg.receiver_name.toLowerCase().includes(search.toLowerCase())) ||
-      (msg.encrypted_subject && msg.encrypted_subject.toLowerCase().includes(search.toLowerCase()))
+      (msg.receiver_name && msg.receiver_name.toLowerCase().includes(search.toLowerCase()))
     );
   });
 
@@ -72,7 +73,11 @@ export default function SentPage() {
 
       {/* Messages List Card */}
       <div className="bg-white dark:bg-navy-900 rounded-2xl border border-slate-200 dark:border-navy-800 shadow-card overflow-hidden">
-        {loading ? (
+        {failed ? (
+          <div role="alert" className="p-6 text-center text-sm text-slate-600 dark:text-slate-300">
+            We couldn’t load your messages. <button type="button" className="underline font-medium" onClick={fetchSent}>Try again</button>
+          </div>
+        ) : loading ? (
           <div className="py-16 text-center text-xs text-slate-400">
             <RefreshCw className="w-6 h-6 animate-spin mx-auto text-indigo-600 mb-2" />
             <span>Loading dispatched messages...</span>
@@ -107,7 +112,7 @@ export default function SentPage() {
 
                     <div className="flex items-center space-x-2 mt-0.5">
                       <span className="text-xs text-slate-600 dark:text-slate-400 truncate">
-                        {msg.encrypted_subject}
+                        Encrypted subject
                       </span>
                       <span className="inline-flex items-center text-[10px] text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/30 px-1.5 py-0.2 rounded font-mono">
                         <Lock className="w-2.5 h-2.5 mr-0.5" />
@@ -134,3 +139,4 @@ export default function SentPage() {
     </div>
   );
 }
+
